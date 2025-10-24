@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Win Rate Tracker Pro - Opciones Binarias</title>
+    <!-- Chart.js para gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            overflow: hidden;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" fill="%23ffffff" opacity="0.1"><polygon points="0,0 1000,50 1000,100 0,100"/></svg>');
+            background-size: cover;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            font-weight: 700;
+            position: relative;
+        }
+
+        .header p {
+            font-size: 1.3em;
+            opacity: 0.9;
+            position: relative;
+        }
+
+        /* Navegación por pestañas */
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e1e5e9;
+        }
+
+        .tab {
+            padding: 20px 30px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tab.active {
+            background: white;
+            border-bottom: 3px solid #4facfe;
+            color: #4facfe;
+        }
+
+        .tab:hover:not(.active) {
+            background: #e9ecef;
+        }
+
+        /* Contenido de pestañas */
+        .tab-content {
+            display: none;
+            padding: 30px;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Pantalla de configuración inicial */
+        .setup-screen {
+            padding: 60px 40px;
+            text-align: center;
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8f4fd 100%);
+        }
+
+        .setup-screen h2 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .setup-screen p {
+            color: #666;
+            font-size: 1.2em;
+            margin-bottom: 40px;
+        }
+
+        .setup-input {
+            width: 400px;
+            max-width: 100%;
+            padding: 20px;
+            font-size: 24px;
+            border: 3px solid #e1e5e9;
+            border-radius: 15px;
+            text-align: center;
+            margin: 20px auto;
+            display: block;
+            transition: all 0.3s ease;
+        }
+
+        .setup-input:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 5px rgba(79, 172, 254, 0.15);
+        }
+
+        /* Pantalla principal */
+        .main-screen {
+            display: none;
+        }
+
+        .balance-section {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .balance-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" fill="%23ffffff" opacity="0.1"><polygon points="0,100 1000,0 1000,100"/></svg>');
+            background-size: cover;
+        }
+
+        .balance-amount {
+            font-size: 4em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .balance-label {
+            font-size: 1.5em;
+            opacity: 0.9;
+            position: relative;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            padding: 40px;
+        }
+
+        .trading-form {
+            background: #f8f9ff;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .trading-form:hover {
+            transform: translateY(-5px);
+        }
+
+        .stats-panel {
+            background: #f0f8ff;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .stats-panel:hover {
+            transform: translateY(-5px);
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 30px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 18px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 0 4px rgba(79, 172, 254, 0.1);
+        }
+
+        .result-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 18px 25px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-win {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-win:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(17, 153, 142, 0.4);
+        }
+
+        .btn-loss {
+            background: linear-gradient(135deg, #fc4a1a 0%, #f7b733 100%);
+            color: white;
+        }
+
+        .btn-loss:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(252, 74, 26, 0.4);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-excel {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .btn-excel:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 107, 107, 0.4);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            text-align: center;
+            min-width: 400px;
+            max-width: 90%;
+            animation: scaleIn 0.3s ease;
+        }
+
+        @keyframes scaleIn {
+            from { transform: translate(-50%, -50%) scale(0.9); opacity: 0; }
+            to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        .modal h3 {
+            color: #333;
+            font-size: 2em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .modal p {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 24px;
+            border: 3px solid #e1e5e9;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .modal-input:focus {
+            outline: none;
+            border-color: #11998e;
+            box-shadow: 0 0 0 4px rgba(17, 153, 142, 0.1);
+        }
+
+        .modal-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-cancel {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-value {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 1.1em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .win-rate { color: #11998e; }
+        .total-trades { color: #667eea; }
+        .wins { color: #38ef7d; }
+        .losses { color: #fc4a1a; }
+        .profit { color: #11998e; }
+
+        .history-section {
+            grid-column: 1 / -1;
+            margin-top: 30px;
+        }
+
+        .history-header {
+            background: #333;
+            color: white;
+            padding: 20px;
+            border-radius: 15px 15px 0 0;
+            font-size: 1.5em;
+            font-weight: 600;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .history-table {
+            background: white;
+            border-radius: 0 0 15px 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .trade-win { 
+            background: rgba(17, 153, 142, 0.1); 
+        }
+
+        .trade-loss { 
+            background: rgba(252, 74, 26, 0.1); 
+        }
+
+        .empty-state {
+            padding: 60px 40px;
+            text-align: center;
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        /* Estilos para gráficos */
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .chart-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+            width: 100%;
+        }
+
+        .chart-navigation {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .chart-nav-btn {
+            padding: 10px 20px;
+            background: #f8f9fa;
+            border: 1px solid #e1e5e9;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-nav-btn:hover {
+            background: #e9ecef;
+        }
+
+        .chart-nav-btn.active {
+            background: #4facfe;
+            color: white;
+            border-color: #4facfe;
+        }
+
+        /* Estilos para configuración */
+        .config-section {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .config-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+            transition: transform 0.3s ease;
+        }
+
+        .config-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .config-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .config-description {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .config-form {
+            display: grid;
+            gap: 20px;
+        }
+
+        .config-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .success-message {
+            background: rgba(17, 153, 142, 0.1);
+            border: 1px solid #11998e;
+            color: #11998e;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+
+            .balance-amount {
+                font-size: 3em;
+            }
+
+            .setup-input {
+                width: 100%;
+            }
+
+            .header h1 {
+                font-size: 2.5em;
+            }
+
+            .modal-content {
+                min-width: 300px;
+                padding: 30px 20px;
+            }
+
+            table {
+                font-size: 14px;
+            }
+
+            th, td {
+                padding: 10px 8px;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .tab {
+                padding: 15px 20px;
+                flex: 1 0 auto;
+            }
+
+            .chart-wrapper {
+                height: 300px;
+            }
+
+            .config-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-chart-line"></i> Win Rate Tracker Pro</h1>
+            <p>Controla tu rendimiento en opciones binarias</p>
+        </div>
+
+        <!-- Pantalla de configuración inicial -->
+        <div class="setup-screen" id="setupScreen">
+            <h2><i class="fas fa-cogs"></i> Configuración Inicial</h2>
+            <p>Ingresa el monto con el que comenzarás a hacer trading</p>
+            <input type="number" class="setup-input" id="initialBalance" placeholder="Ej: 1000.00" step="0.01">
+            <br><br>
+            <button class="btn btn-primary" onclick="startTrading()">
+                <i class="fas fa-rocket"></i> Comenzar Trading
+            </button>
+        </div>
+
+        <!-- Pantalla principal -->
+        <div class="main-screen" id="mainScreen">
+            <!-- Navegación por pestañas -->
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('dashboard')">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </div>
+                <div class="tab" onclick="switchTab('history')">
+                    <i class="fas fa-history"></i> Historial
+                </div>
+                <div class="tab" onclick="switchTab('charts')">
+                    <i class="fas fa-chart-bar"></i> Gráficos
+                </div>
+                <div class="tab" onclick="switchTab('config')">
+                    <i class="fas fa-cog"></i> Configuración
+                </div>
+            </div>
+
+            <!-- Pestaña Dashboard -->
+            <div id="dashboard-tab" class="tab-content active">
+                <!-- Sección de balance -->
+                <div class="balance-section">
+                    <div class="balance-amount" id="currentBalance">$0.00</div>
+                    <div class="balance-label">Balance Actual</div>
+                    <div id="dailyProgress" style="margin-top: 15px; font-size: 1.2em;"></div>
+                </div>
+
+                <div class="content">
+                    <!-- Formulario de trading -->
+                    <div class="trading-form">
+                        <h2 class="section-title">
+                            <i class="fas fa-chart-area"></i> Trade #<span id="tradeCounter">1</span>
+                        </h2>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-money-bill-wave"></i> Monto a Invertir ($)
+                            </label>
+                            <input type="number" class="form-input" id="investAmount" placeholder="Ej: 50.00" step="0.01">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-dice"></i> Resultado del Trade
+                            </label>
+                            <div class="result-buttons">
+                                <button class="btn btn-win" onclick="handleWin()">
+                                    <i class="fas fa-check-circle"></i> GANADO
+                                </button>
+                                <button class="btn btn-loss" onclick="handleLoss()">
+                                    <i class="fas fa-times-circle"></i> PERDIDO
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <button class="btn btn-excel" onclick="exportToExcel()">
+                                <i class="fas fa-file-excel"></i> Exportar a Excel
+                            </button>
+                        </div>
+
+                        <div class="form-group">
+                            <button class="btn btn-reset" onclick="showResetModal()">
+                                <i class="fas fa-redo"></i> Reiniciar Todo
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Panel de estadísticas -->
+                    <div class="stats-panel">
+                        <h2 class="section-title">
+                            <i class="fas fa-chart-pie"></i> Estadísticas
+                        </h2>
+                        
+                        <div class="stat-card">
+                            <div class="stat-value win-rate" id="winRate">0%</div>
+                            <div class="stat-label">Win Rate</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-value total-trades" id="totalTrades">0</div>
+                            <div class="stat-label">Total Trades</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-value wins" id="totalWins">0</div>
+                            <div class="stat-label">Ganados</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-value losses" id="totalLosses">0</div>
+                            <div class="stat-label">Perdidos</div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-value profit" id="totalProfit">$0.00</div>
+                            <div class="stat-label">Ganancia/Pérdida Total</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pestaña Historial -->
+            <div id="history-tab" class="tab-content">
+                <div class="history-section">
+                    <div class="history-header">
+                        <i class="fas fa-list-alt"></i> Historial Completo de Trades
+                    </div>
+                    <div class="history-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Trade #</th>
+                                    <th>Invertido</th>
+                                    <th>Resultado</th>
+                                    <th>Ganancia</th>
+                                    <th>P&L</th>
+                                    <th>Balance</th>
+                                    <th>Fecha</th>
+                                    <th>Hora</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tradesHistory">
+                                <tr>
+                                    <td colspan="8" class="empty-state">
+                                        <i class="fas fa-inbox" style="font-size: 3em; margin-bottom: 15px;"></i><br>
+                                        No hay trades registrados aún<br>
+                                        ¡Comienza registrando tu primer trade!
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pestaña Gráficos -->
+            <div id="charts-tab" class="tab-content">
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <div class="chart-title">
+                            <i class="fas fa-chart-line"></i> Evolución del Balance - <span id="currentMonthLabel">Mes Actual</span>
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="balanceChart"></canvas>
+                        </div>
+                        <div class="chart-navigation" id="monthNavigation">
+                            <!-- Los botones de meses se generarán dinámicamente -->
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="chart-title">
+                            <i class="fas fa-chart-area"></i> Rendimiento Diario
+                        </div>
+                        <div class="chart-wrapper">
+                            <canvas id="dailyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pestaña Configuración -->
+            <div id="config-tab" class="tab-content">
+                <div class="config-section">
+                    <div class="config-card">
+                        <div class="config-title">
+                            <i class="fas fa-wallet"></i> Configuración de Cuenta
+                        </div>
+                        <div class="config-description">
+                            Establece tu monto inicial y metas diarias para mejorar tu rendimiento.
+                        </div>
+                        <div class="config-form">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-dollar-sign"></i> Monto Inicial ($)
+                                </label>
+                                <input type="number" class="form-input" id="configInitialBalance" step="0.01">
+                            </div>
+                            
+                            <div class="config-group">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-bullseye"></i> Meta Diaria ($)
+                                    </label>
+                                    <input type="number" class="form-input" id="dailyGoalAmount" step="0.01">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-percentage"></i> Meta Diaria (%)
+                                    </label>
+                                    <input type="number" class="form-input" id="dailyGoalPercent" step="0.1">
+                                </div>
+                            </div>
+                            
+                            <button class="btn btn-primary" onclick="saveConfig()">
+                                <i class="fas fa-save"></i> Guardar Configuración
+                            </button>
+                            
+                            <div class="success-message" id="configSuccessMessage">
+                                <i class="fas fa-check-circle"></i> Configuración guardada correctamente
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="config-card">
+                        <div class="config-title">
+                            <i class="fas fa-chart-bar"></i> Estadísticas de Rendimiento
+                        </div>
+                        <div class="config-form">
+                            <div class="stat-card">
+                                <div class="stat-value" id="configTotalDays">0</div>
+                                <div class="stat-label">Días de Trading</div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-value" id="configGoalAchieved">0</div>
+                                <div class="stat-label">Metas Alcanzadas</div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-value" id="configAvgDailyProfit">$0.00</div>
+                                <div class="stat-label">Ganancia Diaria Promedio</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para ingreso de ganancia -->
+    <div id="winModal" class="modal">
+        <div class="modal-content">
+            <h3><i class="fas fa-trophy"></i> ¡Trade Ganado!</h3>
+            <p>Ingresa el monto que ganaste:</p>
+            <input type="number" id="modalProfitInput" class="modal-input" placeholder="Ej: 85.00" step="0.01">
+            <small style="color: #666; display: block; margin-bottom: 20px;">
+                Solo el monto ganado (sin incluir lo invertido)
+            </small>
+            <div class="modal-buttons">
+                <button class="btn btn-confirm" onclick="confirmWin()">
+                    <i class="fas fa-check"></i> Confirmar
+                </button>
+                <button class="btn btn-cancel" onclick="closeModal()">
+                    <i class="fas fa-times"></i> Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación para reinicio -->
+    <div id="resetModal" class="modal">
+        <div class="modal-content">
+            <h3><i class="fas fa-exclamation-triangle"></i> Confirmar Reinicio</h3>
+            <p>¿Estás seguro de que quieres reiniciar todo? Se perderán todos los datos guardados.</p>
+            <div class="modal-buttons">
+                <button class="btn btn-confirm" onclick="resetAll()">
+                    <i class="fas fa-check"></i> Sí, Reiniciar
+                </button>
+                <button class="btn btn-cancel" onclick="closeResetModal()">
+                    <i class="fas fa-times"></i> Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Librería para exportar a Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <script>
+        // Variables globales
+        let appData = {
+            initialBalance: 0,
+            currentBalance: 0,
+            trades: [],
+            config: {
+                dailyGoalAmount: 0,
+                dailyGoalPercent: 0,
+                tradingDays: [],
+                goalsAchieved: 0
+            },
+            monthlyCharts: {}
+        };
+
+        let currentInvestAmount = 0;
+        let balanceChart, dailyChart;
+        let currentMonth = new Date().getMonth();
+        let currentYear = new Date().getFullYear();
+
+        // Cargar datos al iniciar
+        loadData();
+
+        function loadData() {
+            const savedData = localStorage.getItem('winRateTrackerPro');
+            if (savedData) {
+                appData = JSON.parse(savedData);
+                showMainScreen();
+                updateDisplay();
+                updateCharts();
+                updateConfigDisplay();
+                generateMonthNavigation();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('winRateTrackerPro', JSON.stringify(appData));
+        }
+
+        function startTrading() {
+            const initialAmount = parseFloat(document.getElementById('initialBalance').value);
+            
+            if (!initialAmount || initialAmount <= 0) {
+                alert('⚠️ Por favor, ingresa un monto inicial válido');
+                return;
+            }
+
+            appData.initialBalance = initialAmount;
+            appData.currentBalance = initialAmount;
+            appData.trades = [];
+            
+            saveData();
+            showMainScreen();
+            updateDisplay();
+            generateMonthNavigation();
+        }
+
+        function showMainScreen() {
+            document.getElementById('setupScreen').style.display = 'none';
+            document.getElementById('mainScreen').style.display = 'block';
+        }
+
+        function switchTab(tabName) {
+            // Ocultar todas las pestañas
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Mostrar la pestaña seleccionada
+            document.getElementById(tabName + '-tab').classList.add('active');
+            document.querySelectorAll('.tab').forEach(tab => {
+                if (tab.textContent.includes(getTabDisplayName(tabName))) {
+                    tab.classList.add('active');
+                }
+            });
+            
+            // Actualizar gráficos si es necesario
+            if (tabName === 'charts') {
+                updateCharts();
+            }
+        }
+
+        function getTabDisplayName(tabName) {
+            const tabNames = {
+                'dashboard': 'Dashboard',
+                'history': 'Historial',
+                'charts': 'Gráficos',
+                'config': 'Configuración'
+            };
+            return tabNames[tabName];
+        }
+
+        function handleWin() {
+            const investAmount = parseFloat(document.getElementById('investAmount').value);
+            
+            if (!investAmount || investAmount <= 0) {
+                showAlertModal('⚠️ Ingresa un monto válido a invertir');
+                return;
+            }
+
+            if (investAmount > appData.currentBalance) {
+                showAlertModal('⚠️ No puedes invertir más de tu balance actual');
+                return;
+            }
+
+            currentInvestAmount = investAmount;
+            document.getElementById('investAmount').value = ''; // Limpiar campo
+            document.getElementById('modalProfitInput').value = '';
+            document.getElementById('winModal').style.display = 'block';
+            document.getElementById('modalProfitInput').focus();
+        }
+
+        function handleLoss() {
+            const investAmount = parseFloat(document.getElementById('investAmount').value);
+            
+            if (!investAmount || investAmount <= 0) {
+                showAlertModal('⚠️ Ingresa un monto válido a invertir');
+                return;
+            }
+
+            if (investAmount > appData.currentBalance) {
+                showAlertModal('⚠️ No puedes invertir más de tu balance actual');
+                return;
+            }
+
+            // Agregar trade perdido directamente
+            addTrade(investAmount, 'loss', 0);
+            document.getElementById('investAmount').value = ''; // Limpiar campo
+        }
+
+        function confirmWin() {
+            const profitAmount = parseFloat(document.getElementById('modalProfitInput').value);
+            
+            if (!profitAmount || profitAmount <= 0) {
+                showAlertModal('⚠️ Ingresa el monto que ganaste');
+                return;
+            }
+
+            addTrade(currentInvestAmount, 'win', profitAmount);
+            closeModal();
+        }
+
+        function closeModal() {
+            document.getElementById('winModal').style.display = 'none';
+            currentInvestAmount = 0;
+        }
+
+        function showResetModal() {
+            document.getElementById('resetModal').style.display = 'block';
+        }
+
+        function closeResetModal() {
+            document.getElementById('resetModal').style.display = 'none';
+        }
+
+        function showAlertModal(message) {
+            // Crear modal de alerta si no existe
+            let alertModal = document.getElementById('alertModal');
+            if (!alertModal) {
+                alertModal = document.createElement('div');
+                alertModal.id = 'alertModal';
+                alertModal.className = 'modal';
+                alertModal.innerHTML = `
+                    <div class="modal-content">
+                        <h3><i class="fas fa-exclamation-circle"></i> Alerta</h3>
+                        <p id="alertMessage"></p>
+                        <div class="modal-buttons">
+                            <button class="btn btn-confirm" onclick="closeAlertModal()">
+                                <i class="fas fa-check"></i> Aceptar
+                            </button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(alertModal);
+            }
+            
+            document.getElementById('alertMessage').textContent = message;
+            alertModal.style.display = 'block';
+        }
+
+        function closeAlertModal() {
+            document.getElementById('alertModal').style.display = 'none';
+        }
+
+        function addTrade(investAmount, result, profitAmount) {
+            const now = new Date();
+            const date = now.toLocaleDateString('es-ES');
+            const time = now.toLocaleTimeString('es-ES');
+            
+            // Verificar si es un nuevo día de trading
+            const today = date;
+            if (!appData.config.tradingDays.includes(today)) {
+                appData.config.tradingDays.push(today);
+            }
+
+            // Crear el trade
+            const trade = {
+                number: appData.trades.length + 1,
+                invested: investAmount,
+                result: result,
+                profit: profitAmount,
+                pnl: 0,
+                balance: 0,
+                date: date,
+                time: time,
+                timestamp: now.getTime(),
+                month: now.getMonth(),
+                year: now.getFullYear()
+            };
+
+            // Calcular P&L y nuevo balance
+            if (result === 'win') {
+                trade.pnl = profitAmount - investAmount;
+                appData.currentBalance = appData.currentBalance - investAmount + profitAmount;
+            } else {
+                trade.pnl = -investAmount;
+                appData.currentBalance = appData.currentBalance - investAmount;
+            }
+
+            trade.balance = appData.currentBalance;
+
+            // Agregar trade y guardar
+            appData.trades.push(trade);
+            saveData();
+            updateDisplay();
+            updateCharts();
+            updateConfigDisplay();
+        }
+
+        function updateDisplay() {
+            // Actualizar balance
+            document.getElementById('currentBalance').textContent = '$' + appData.currentBalance.toFixed(2);
+            
+            // Actualizar contador de trade
+            document.getElementById('tradeCounter').textContent = appData.trades.length + 1;
+
+            // Calcular estadísticas
+            const totalTrades = appData.trades.length;
+            const wins = appData.trades.filter(trade => trade.result === 'win').length;
+            const losses = appData.trades.filter(trade => trade.result === 'loss').length;
+            const winRate = totalTrades > 0 ? ((wins / totalTrades) * 100).toFixed(1) : 0;
+            const totalPnL = appData.currentBalance - appData.initialBalance;
+
+            // Actualizar estadísticas en pantalla
+            document.getElementById('winRate').textContent = winRate + '%';
+            document.getElementById('totalTrades').textContent = totalTrades;
+            document.getElementById('totalWins').textContent = wins;
+            document.getElementById('totalLosses').textContent = losses;
+            document.getElementById('totalProfit').textContent = '$' + totalPnL.toFixed(2);
+
+            // Cambiar color del profit según sea positivo o negativo
+            const profitElement = document.getElementById('totalProfit');
+            if (totalPnL > 0) {
+                profitElement.className = 'stat-value profit';
+            } else if (totalPnL < 0) {
+                profitElement.className = 'stat-value losses';
+            } else {
+                profitElement.className = 'stat-value';
+            }
+
+            // Actualizar progreso diario
+            updateDailyProgress();
+
+            // Actualizar historial
+            updateHistory();
+        }
+
+        function updateDailyProgress() {
+            const today = new Date().toLocaleDateString('es-ES');
+            const todayTrades = appData.trades.filter(trade => trade.date === today);
+            const todayPnL = todayTrades.reduce((sum, trade) => sum + trade.pnl, 0);
+            
+            let progressText = `Hoy: $${todayPnL.toFixed(2)} (${todayTrades.length} trades)`;
+            
+            // Verificar si se alcanzó la meta diaria
+            if (appData.config.dailyGoalAmount > 0 || appData.config.dailyGoalPercent > 0) {
+                let goalAmount = appData.config.dailyGoalAmount;
+                
+                if (appData.config.dailyGoalPercent > 0) {
+                    const percentGoal = (appData.initialBalance * appData.config.dailyGoalPercent) / 100;
+                    if (percentGoal > goalAmount) {
+                        goalAmount = percentGoal;
+                    }
+                }
+                
+                if (goalAmount > 0) {
+                    const progressPercent = Math.min(100, (todayPnL / goalAmount) * 100);
+                    progressText += ` | Meta: $${goalAmount.toFixed(2)} (${progressPercent.toFixed(1)}%)`;
+                    
+                    if (todayPnL >= goalAmount && !appData.config.goalsAchievedToday) {
+                        appData.config.goalsAchieved++;
+                        appData.config.goalsAchievedToday = true;
+                        saveData();
+                        document.getElementById('dailyProgress').innerHTML = 
+                            `<span style="color: #38ef7d; font-weight: bold;">
+                                <i class="fas fa-trophy"></i> ¡Meta diaria alcanzada!
+                            </span>`;
+                        return;
+                    }
+                }
+            }
+            
+            document.getElementById('dailyProgress').textContent = progressText;
+        }
+
+        function updateHistory() {
+            const tbody = document.getElementById('tradesHistory');
+            
+            if (appData.trades.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            <i class="fas fa-inbox" style="font-size: 3em; margin-bottom: 15px;"></i><br>
+                            No hay trades registrados aún<br>
+                            ¡Comienza registrando tu primer trade!
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // Mostrar trades en orden inverso (más recientes primero)
+            const reversedTrades = [...appData.trades].reverse();
+            
+            tbody.innerHTML = reversedTrades.map(trade => {
+                const rowClass = trade.result === 'win' ? 'trade-win' : 'trade-loss';
+                const resultIcon = trade.result === 'win' ? '✅' : '❌';
+                const resultText = trade.result === 'win' ? 'GANADO' : 'PERDIDO';
+                
+                return `
+                    <tr class="${rowClass}">
+                        <td><strong>${trade.number}</strong></td>
+                        <td>$${trade.invested.toFixed(2)}</td>
+                        <td>${resultIcon} ${resultText}</td>
+                        <td>$${trade.profit.toFixed(2)}</td>
+                        <td style="color: ${trade.pnl >= 0 ? '#11998e' : '#fc4a1a'}; font-weight: bold;">
+                            ${trade.pnl >= 0 ? '+' : ''}$${trade.pnl.toFixed(2)}
+                        </td>
+                        <td style="font-weight: bold;">$${trade.balance.toFixed(2)}</td>
+                        <td>${trade.date}</td>
+                        <td>${trade.time}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function generateMonthNavigation() {
+            const navigation = document.getElementById('monthNavigation');
+            if (!navigation) return;
+            
+            // Obtener meses únicos con trades
+            const monthsWithTrades = [...new Set(appData.trades.map(trade => 
+                `${trade.year}-${trade.month}`
+            ))];
+            
+            // Ordenar meses
+            monthsWithTrades.sort((a, b) => {
+                const [yearA, monthA] = a.split('-').map(Number);
+                const [yearB, monthB] = b.split('-').map(Number);
+                return yearB - yearA || monthB - monthA;
+            });
+            
+            // Agregar mes actual si no hay trades
+            const currentMonthKey = `${currentYear}-${currentMonth}`;
+            if (!monthsWithTrades.includes(currentMonthKey)) {
+                monthsWithTrades.unshift(currentMonthKey);
+            }
+            
+            // Generar botones de navegación
+            navigation.innerHTML = monthsWithTrades.map(monthKey => {
+                const [year, month] = monthKey.split('-').map(Number);
+                const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 
+                                   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+                const isActive = month === currentMonth && year === currentYear;
+                
+                return `
+                    <button class="chart-nav-btn ${isActive ? 'active' : ''}" 
+                            onclick="switchMonth(${month}, ${year})">
+                        <i class="fas fa-calendar-alt"></i> ${monthNames[month]} ${year}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function switchMonth(month, year) {
+            currentMonth = month;
+            currentYear = year;
+            
+            // Actualizar botones activos
+            document.querySelectorAll('.chart-nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Actualizar etiqueta del mes actual
+            const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 
+                               'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+            document.getElementById('currentMonthLabel').textContent = `${monthNames[month]} ${year}`;
+            
+            // Actualizar gráficos
+            updateCharts();
+            
+            // Marcar botón como activo
+            document.querySelectorAll('.chart-nav-btn').forEach(btn => {
+                if (btn.textContent.includes(`${monthNames[month]} ${year}`)) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        function updateCharts() {
+            // Filtrar trades por mes seleccionado
+            const monthTrades = appData.trades.filter(trade => 
+                trade.month === currentMonth && trade.year === currentYear
+            );
+            
+            // Datos para el gráfico de balance del mes
+            const balanceData = [];
+            let runningBalance = appData.initialBalance;
+            
+            // Si no hay trades para este mes, mostrar solo el balance inicial
+            if (monthTrades.length === 0) {
+                balanceData.push({
+                    x: 'Inicio',
+                    y: runningBalance
+                });
+            } else {
+                // Agrupar trades por día para el gráfico de balance
+                const dailyBalances = {};
+                
+                // Procesar cada trade y calcular el balance por día
+                monthTrades.forEach(trade => {
+                    if (!dailyBalances[trade.date]) {
+                        dailyBalances[trade.date] = {
+                            date: trade.date,
+                            balance: runningBalance,
+                            trades: []
+                        };
+                    }
+                    dailyBalances[trade.date].trades.push(trade);
+                });
+                
+                // Calcular el balance final para cada día
+                Object.values(dailyBalances).forEach(day => {
+                    day.trades.forEach(trade => {
+                        runningBalance += trade.pnl;
+                    });
+                    day.balance = runningBalance;
+                    
+                    // Agregar punto de datos para el gráfico
+                    balanceData.push({
+                        x: day.date,
+                        y: day.balance
+                    });
+                });
+            }
+            
+            // Gráfico de evolución del balance del mes
+            const balanceCtx = document.getElementById('balanceChart').getContext('2d');
+            
+            if (balanceChart) {
+                balanceChart.destroy();
+            }
+            
+            balanceChart = new Chart(balanceCtx, {
+                type: 'line',
+                data: {
+                    datasets: [{
+                        label: 'Balance',
+                        data: balanceData,
+                        borderColor: '#4facfe',
+                        backgroundColor: 'rgba(79, 172, 254, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#4facfe',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Fecha'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Balance ($)'
+                            },
+                            beginAtZero: false
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Balance: $${context.parsed.y.toFixed(2)}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Gráfico de rendimiento diario (líneas roja y azul)
+            const dailyCtx = document.getElementById('dailyChart').getContext('2d');
+            
+            // Agrupar todos los trades por día (no solo del mes actual)
+            const allDailyData = {};
+            appData.trades.forEach(trade => {
+                if (!allDailyData[trade.date]) {
+                    allDailyData[trade.date] = {
+                        date: trade.date,
+                        pnl: 0,
+                        trades: 0,
+                        wins: 0,
+                        losses: 0
+                    };
+                }
+                
+                allDailyData[trade.date].pnl += trade.pnl;
+                allDailyData[trade.date].trades++;
+                if (trade.result === 'win') {
+                    allDailyData[trade.date].wins++;
+                } else {
+                    allDailyData[trade.date].losses++;
+                }
+            });
+            
+            // Ordenar por fecha
+            const sortedDates = Object.keys(allDailyData).sort((a, b) => {
+                return new Date(a) - new Date(b);
+            });
+            
+            const dailyLabels = sortedDates;
+            const dailyPnL = sortedDates.map(date => allDailyData[date].pnl);
+            const dailyWinRates = sortedDates.map(date => 
+                allDailyData[date].trades > 0 ? (allDailyData[date].wins / allDailyData[date].trades * 100) : 0
+            );
+            
+            if (dailyChart) {
+                dailyChart.destroy();
+            }
+            
+            dailyChart = new Chart(dailyCtx, {
+                type: 'line',
+                data: {
+                    labels: dailyLabels,
+                    datasets: [
+                        {
+                            label: 'P&L Diario ($)',
+                            data: dailyPnL,
+                            borderColor: '#fc4a1a',
+                            backgroundColor: 'rgba(252, 74, 26, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Win Rate (%)',
+                            data: dailyWinRates,
+                            borderColor: '#4facfe',
+                            backgroundColor: 'rgba(79, 172, 254, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Fecha'
+                            }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'P&L ($)'
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Win Rate (%)'
+                            },
+                            min: 0,
+                            max: 100,
+                            grid: {
+                                drawOnChartArea: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateConfigDisplay() {
+            // Actualizar campos de configuración
+            document.getElementById('configInitialBalance').value = appData.initialBalance;
+            document.getElementById('dailyGoalAmount').value = appData.config.dailyGoalAmount;
+            document.getElementById('dailyGoalPercent').value = appData.config.dailyGoalPercent;
+            
+            // Actualizar estadísticas
+            document.getElementById('configTotalDays').textContent = appData.config.tradingDays.length;
+            document.getElementById('configGoalAchieved').textContent = appData.config.goalsAchieved;
+            
+            // Calcular ganancia diaria promedio
+            const totalDays = appData.config.tradingDays.length;
+            const totalPnL = appData.currentBalance - appData.initialBalance;
+            const avgDailyProfit = totalDays > 0 ? totalPnL / totalDays : 0;
+            document.getElementById('configAvgDailyProfit').textContent = '$' + avgDailyProfit.toFixed(2);
+        }
+
+        function saveConfig() {
+            const initialBalance = parseFloat(document.getElementById('configInitialBalance').value);
+            const dailyGoalAmount = parseFloat(document.getElementById('dailyGoalAmount').value) || 0;
+            const dailyGoalPercent = parseFloat(document.getElementById('dailyGoalPercent').value) || 0;
+            
+            if (initialBalance && initialBalance > 0) {
+                // Ajustar el balance actual si cambia el balance inicial
+                const balanceDiff = initialBalance - appData.initialBalance;
+                appData.currentBalance += balanceDiff;
+                appData.initialBalance = initialBalance;
+                
+                // Actualizar todos los balances en el historial
+                let runningBalance = appData.initialBalance;
+                appData.trades.forEach(trade => {
+                    runningBalance += trade.pnl;
+                    trade.balance = runningBalance;
+                });
+            }
+            
+            appData.config.dailyGoalAmount = dailyGoalAmount;
+            appData.config.dailyGoalPercent = dailyGoalPercent;
+            
+            saveData();
+            updateDisplay();
+            updateCharts();
+            
+            // Mostrar mensaje de éxito
+            const successMessage = document.getElementById('configSuccessMessage');
+            successMessage.style.display = 'block';
+            setTimeout(() => {
+                successMessage.style.display = 'none';
+            }, 3000);
+        }
+
+        function exportToExcel() {
+            if (appData.trades.length === 0) {
+                showAlertModal('⚠️ No hay trades para exportar');
+                return;
+            }
+
+            // Crear los datos para el Excel
+            const excelData = [];
+            
+            // Agregar información del resumen
+            excelData.push(['RESUMEN DE TRADING - WIN RATE TRACKER PRO']);
+            excelData.push(['Fecha de Exportación:', new Date().toLocaleDateString('es-ES')]);
+            excelData.push(['Balance Inicial:', '$' + appData.initialBalance.toFixed(2)]);
+            excelData.push(['Balance Final:', '$' + appData.currentBalance.toFixed(2)]);
+            excelData.push(['Total de Trades:', appData.trades.length]);
+            
+            const wins = appData.trades.filter(trade => trade.result === 'win').length;
+            const losses = appData.trades.filter(trade => trade.result === 'loss').length;
+            const winRate = ((wins / appData.trades.length) * 100).toFixed(1);
+            const totalPnL = appData.currentBalance - appData.initialBalance;
+            
+            excelData.push(['Trades Ganados:', wins]);
+            excelData.push(['Trades Perdidos:', losses]);
+            excelData.push(['Win Rate:', winRate + '%']);
+            excelData.push(['Ganancia/Pérdida Total:', '$' + totalPnL.toFixed(2)]);
+            excelData.push(['Días de Trading:', appData.config.tradingDays.length]);
+            excelData.push(['Metas Alcanzadas:', appData.config.goalsAchieved]);
+            excelData.push(['']); // Línea vacía
+
+            // Agregar encabezados de la tabla de trades
+            excelData.push(['DETALLE DE TRADES']);
+            excelData.push(['Trade #', 'Monto Invertido', 'Resultado', 'Monto Ganado', 'P&L', 'Balance Final', 'Fecha', 'Hora']);
+
+            // Agregar datos de trades
+            appData.trades.forEach(trade => {
+                excelData.push([
+                    trade.number,
+                    '$' + trade.invested.toFixed(2),
+                    trade.result === 'win' ? 'GANADO' : 'PERDIDO',
+                    '$' + trade.profit.toFixed(2),
+                    (trade.pnl >= 0 ? '+' : '') + '$' + trade.pnl.toFixed(2),
+                    '$' + trade.balance.toFixed(2),
+                    trade.date,
+                    trade.time
+                ]);
+            });
+
+            // Crear el archivo Excel
+            const ws = XLSX.utils.aoa_to_sheet(excelData);
+            
+            // Aplicar estilos básicos (ancho de columnas)
+            const colWidths = [
+                { wch: 10 }, // Trade #
+                { wch: 15 }, // Monto Invertido
+                { wch: 12 }, // Resultado
+                { wch: 15 }, // Monto Ganado
+                { wch: 12 }, // P&L
+                { wch: 15 }, // Balance Final
+                { wch: 12 }, // Fecha
+                { wch: 12 }  // Hora
+            ];
+            ws['!cols'] = colWidths;
+
+            // Crear el workbook
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Trades');
+
+            // Generar nombre del archivo con la fecha actual
+            const today = new Date();
+            const day = String(today.getDate()).padStart(2, '0');
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const year = today.getFullYear();
+            const fileName = `trades_pro_${day}-${month}-${year}.xlsx`;
+
+            // Descargar el archivo
+            XLSX.writeFile(wb, fileName);
+            
+            showAlertModal('✅ Archivo Excel exportado exitosamente como: ' + fileName);
+        }
+
+        function resetAll() {
+            localStorage.removeItem('winRateTrackerPro');
+            appData = {
+                initialBalance: 0,
+                currentBalance: 0,
+                trades: [],
+                config: {
+                    dailyGoalAmount: 0,
+                    dailyGoalPercent: 0,
+                    tradingDays: [],
+                    goalsAchieved: 0
+                },
+                monthlyCharts: {}
+            };
+            
+            document.getElementById('setupScreen').style.display = 'block';
+            document.getElementById('mainScreen').style.display = 'none';
+            document.getElementById('initialBalance').value = '';
+            document.getElementById('investAmount').value = '';
+            
+            if (balanceChart) {
+                balanceChart.destroy();
+            }
+            if (dailyChart) {
+                dailyChart.destroy();
+            }
+            
+            closeResetModal();
+        }
+
+        // Cerrar modal al hacer clic fuera de él
+        window.onclick = function(event) {
+            const winModal = document.getElementById('winModal');
+            const resetModal = document.getElementById('resetModal');
+            const alertModal = document.getElementById('alertModal');
+            
+            if (event.target == winModal) {
+                closeModal();
+            }
+            if (event.target == resetModal) {
+                closeResetModal();
+            }
+            if (event.target == alertModal) {
+                closeAlertModal();
+            }
+        }
+
+        // Confirmar con Enter en el modal
+        document.getElementById('modalProfitInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                confirmWin();
+            }
+        });
+
+        // Reiniciar el indicador de meta alcanzada al comenzar un nuevo día
+        function resetDailyGoal() {
+            const today = new Date().toLocaleDateString('es-ES');
+            if (appData.config.lastReset !== today) {
+                appData.config.lastReset = today;
+                appData.config.goalsAchievedToday = false;
+                saveData();
+            }
+        }
+
+        // Ejecutar al cargar la página
+        window.onload = function() {
+            resetDailyGoal();
+            // Inicializar el mes actual en la navegación
+            if (appData.trades.length > 0) {
+                generateMonthNavigation();
+            }
+        };
+    </script>
+</body>
+</html>
